@@ -5,6 +5,7 @@ import { loadAssetDb } from "./db/loadAssetDb";
 import { Dashboard } from "./screens/Dashboard";
 import { WordList } from "./screens/WordList";
 import { Reading } from "./screens/Reading";
+import { Talking } from "./screens/Talking";
 import type { Database } from "./db/sql";
 import type { Word } from "./hooks/useProgress";
 
@@ -21,9 +22,9 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("reading");
   const [screen, setScreen] = useState<Screen>("dashboard");
   const [band, setBand] = useState(1);
+  const [studyWord, setStudyWord] = useState<Word | null>(null);
   const [db, setDb] = useState<Database | null>(null);
   const [dbLoading, setDbLoading] = useState(true);
-  const [studyWord, setStudyWord] = useState<Word | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -41,6 +42,15 @@ export default function App() {
     };
   }, []);
 
+  const onSelectWord = (w: Word) => {
+    setStudyWord(w);
+    setScreen("study");
+  };
+  const onBackFromStudy = () => {
+    setScreen("wordlist");
+    setStudyWord(null);
+  };
+
   if (dbLoading || !db) {
     return (
       <View style={styles.center}>
@@ -48,6 +58,19 @@ export default function App() {
       </View>
     );
   }
+
+  const studyScreen = () => {
+    if (!studyWord) {
+      return null;
+    }
+    if (tab === "reading") {
+      return <Reading db={db} word={studyWord} onBack={onBackFromStudy} />;
+    }
+    if (tab === "speaking") {
+      return <Talking db={db} word={studyWord} onBack={onBackFromStudy} />;
+    }
+    return null;
+  };
 
   return (
     <View style={styles.container}>
@@ -73,38 +96,23 @@ export default function App() {
             setScreen("wordlist");
           }}
         />
-      ) : screen === "study" && tab === "reading" ? (
-        studyWord ? (
-          <Reading
-            db={db}
-            word={studyWord}
-            onBack={() => {
-              setScreen("wordlist");
-              setStudyWord(null);
-            }}
-          />
-        ) : (
+      ) : screen === "study" ? (
+        (studyScreen() ?? (
           <WordList
             db={db}
             skillType={tab}
             band={band}
             onBack={() => setScreen("dashboard")}
-            onSelectWord={(w) => {
-              setStudyWord(w);
-              setScreen("study");
-            }}
+            onSelectWord={onSelectWord}
           />
-        )
+        ))
       ) : (
         <WordList
           db={db}
           skillType={tab}
           band={band}
           onBack={() => setScreen("dashboard")}
-          onSelectWord={(w) => {
-            setStudyWord(w);
-            setScreen("study");
-          }}
+          onSelectWord={onSelectWord}
         />
       )}
     </View>

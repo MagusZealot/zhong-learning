@@ -56,12 +56,7 @@ export function WordList({ db, skillType, band, onBack, onSelectWord }: Props) {
         data={words}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <Pressable
-            style={styles.row}
-            onPress={() => {
-              onSelectWord?.(item);
-            }}
-          >
+          <Pressable style={styles.row} onPress={() => onSelectWord?.(item)}>
             <Text style={styles.word}>{item.simplified}</Text>
             <Text style={styles.meta}>
               {item.pinyin} · {item.part_of_speech}
