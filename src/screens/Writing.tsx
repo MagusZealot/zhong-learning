@@ -11,14 +11,8 @@ import { Svg, Path, G, Circle, Defs, Use } from "react-native-svg";
 // eslint-disable-next-line import/no-unresolved
 import { PanGestureHandler, State } from "react-native-gesture-handler";
 import type { Database } from "../db/sql";
-import { query, exec } from "../db/sql";
-import {
-  WRITING_PASS_MAX_DEVIATION_PCT,
-  updateSrs,
-  newProgress,
-  type SrsProgress,
-  type Grade,
-} from "../srs";
+import { recordGrade } from "../db/writeSrs";
+import { WRITING_PASS_MAX_DEVIATION_PCT, type Grade } from "../srs";
 import {
   computePathLength,
   computeDeviationPct,
@@ -36,6 +30,33 @@ const SCALE = VIEWBOX / CANVAS_SIZE;
 // In production this is bundled Make Me a Hanzi median data per character.
 const MEDIAN_PATH_D =
   "M 140 140 L 884 140 L 884 884 L 140 884 Z M 300 300 L 724 724 M 724 300 L 300 724";
+
+const MEDIAN_ASSET_ROOT = "assets/writing/medians";
+
+async function loadMedianPathD(simplifiedChar: string): Promise<string> {
+  try {
+    const res = await fetch(`${MEDIAN_ASSET_ROOT}/${simplifiedChar}.json`);
+    if (!res.ok) return MEDIAN_PATH_D;
+    const strokes = await res.json();
+    if (!Array.isArray(strokes)) return MEDIAN_PATH_D;
+    const d = strokes
+      .map((stroke: unknown) => {
+        if (!Array.isArray(stroke) || stroke.length === 0) return "";
+        return stroke
+          .map((pt: unknown, i: number) => {
+            if (!Array.isArray(pt) || pt.length < 2) return "";
+            const [x, y] = pt as [number, number];
+            return `${i === 0 ? "M" : "L"} ${Number(x)} ${Number(y)}`;
+          })
+          .join(" ");
+      })
+      .filter(Boolean)
+      .join(" ");
+    return d || MEDIAN_PATH_D;
+  } catch {
+    return MEDIAN_PATH_D;
+  }
+}
 
 const GRADES: Grade[] = ["Again", "Hard", "Good", "Easy"];
 const GRADE_LABELS: Record<Grade, string> = {
@@ -65,6 +86,7 @@ export function Writing({ db, word, onBack }: Props) {
   const [animProgress, setAnimProgress] = useState(0);
   const [drawnPoints, setDrawnPoints] = useState<Point[]>([]);
   const [drawnLength, setDrawnLength] = useState(0);
+  const [medianPathD, setMedianPathD] = useState(MEDIAN_PATH_D);
   const [medianLength, setMedianLength] = useState(0);
   const [deviationPct, setDeviationPct] = useState(0);
   const [grade, setGrade] = useState<Grade | null>(null);
@@ -84,10 +106,12 @@ export function Writing({ db, word, onBack }: Props) {
     (async () => {
       const chars = await fetchBandCharacters(band);
       setBandCharacters(chars);
-      setMedianLength(computePathLength(parsePathPoints(MEDIAN_PATH_D)));
+      const d = await loadMedianPathD(targetHanzi);
+      setMedianPathD(d);
+      setMedianLength(computePathLength(parsePathPoints(d)));
       setLoading(false);
     })();
-  }, [band, fetchBandCharacters]);
+  }, [band, fetchBandCharacters, targetHanzi]);
 
   // Stroke-order animation (guidance only, does not write progress).
   useEffect(() => {
@@ -161,39 +185,12 @@ export function Writing({ db, word, onBack }: Props) {
   const saveWritingProgress = useCallback(
     async (g: Grade) => {
       const now = Date.now();
-      const rows = await query(
-        db,
-        "SELECT status, ease_factor, interval_days, repetitions, next_review_at, last_reviewed_at FROM user_progress WHERE vocab_id = ? AND skill_type = 'writing'",
-        [word.id]
-      );
-      let prev: SrsProgress | null = null;
-      if (rows[0]) {
-        prev = {
-          status: rows[0].status as SrsProgress["status"],
-          ease_factor: Number(rows[0].ease_factor),
-          interval_days: Number(rows[0].interval_days),
-          repetitions: Number(rows[0].repetitions),
-          next_review_at: Number(rows[0].next_review_at),
-          last_reviewed_at:
-            rows[0].last_reviewed_at == null
-              ? null
-              : Number(rows[0].last_reviewed_at),
-        };
-      }
-      const updated = updateSrs(prev ?? newProgress(now), g, now);
-      await exec(
-        db,
-        "INSERT OR REPLACE INTO user_progress (vocab_id, skill_type, status, ease_factor, interval_days, repetitions, next_review_at, last_reviewed_at) VALUES (?, 'writing', ?, ?, ?, ?, ?, ?)",
-        [
-          word.id,
-          updated.status,
-          updated.ease_factor,
-          updated.interval_days,
-          updated.repetitions,
-          updated.next_review_at,
-          updated.last_reviewed_at ?? null,
-        ]
-      );
+      await recordGrade(db, {
+        vocabId: word.id,
+        skillType: "writing",
+        grade: g,
+        now,
+      });
     },
     [db, word.id]
   );
@@ -251,7 +248,7 @@ export function Writing({ db, word, onBack }: Props) {
         <Text style={styles.skipText}>Skip animation</Text>
       </Pressable>
       <DrawingCanvas
-        medianPathD={MEDIAN_PATH_D}
+        medianPathD={medianPathD}
         medianLength={medianLength}
         animProgress={animProgress}
         drawnPoints={drawnPoints}
@@ -278,7 +275,7 @@ export function Writing({ db, word, onBack }: Props) {
   const renderDrawing = () => (
     <View style={styles.canvasWrapper}>
       <DrawingCanvas
-        medianPathD={MEDIAN_PATH_D}
+        medianPathD={medianPathD}
         medianLength={medianLength}
         animProgress={100}
         drawnPoints={drawnPoints}
