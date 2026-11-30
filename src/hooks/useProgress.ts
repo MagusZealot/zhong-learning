@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import type { Database } from "../db/sql";
 import { query } from "../db/sql";
+import { fetchDueCount, fetchDueCountByLevel } from "../db/dueQueue";
 
 export type SkillType = "reading" | "writing" | "speaking";
 
@@ -43,6 +44,20 @@ export function useProgress(db: Database) {
   );
 
   return { fetchSummary };
+}
+
+export async function fetchDueTotal(
+  db: Database,
+  now: number
+): Promise<number> {
+  return fetchDueCount(db, { now });
+}
+
+export async function fetchDueByLevel(
+  db: Database,
+  now: number
+): Promise<Record<number, number>> {
+  return fetchDueCountByLevel(db, { now });
 }
 
 export type Word = {
