@@ -3,6 +3,11 @@
 ### Issue tracker
 
 Issues live in GitHub Issues for this repo via `gh`. See `docs/agents/issue-tracker.md`.
+Specs and their tickets are GitHub issues too: read any with `gh issue view <n>` (spec #23, tickets #24–#30; map #1).
+
+### Coding standards
+
+Judgement calls reviewers enforce are in `CODING_STANDARDS.md`. Lint/typecheck/test are enforced by pre-commit and CI.
 
 ### Triage labels
 
