@@ -52,6 +52,10 @@ export type Word = {
   pinyin: string;
   definitions: string;
   part_of_speech: string;
+  example_cn: string;
+  example_pinyin: string;
+  example_en: string;
+  hsk3_level: number;
 };
 
 export function useWords(db: Database) {
@@ -61,7 +65,8 @@ export function useWords(db: Database) {
       const rows = await query(
         db,
         `
-        SELECT id, simplified, traditional, pinyin, definitions, part_of_speech
+        SELECT id, simplified, traditional, pinyin, definitions, part_of_speech,
+          example_cn, example_pinyin, example_en, hsk3_level
         FROM vocabulary
         WHERE hsk3_level = ?
         ORDER BY id
@@ -76,6 +81,10 @@ export function useWords(db: Database) {
         pinyin: String(r.pinyin ?? ""),
         definitions: String(r.definitions ?? "[]"),
         part_of_speech: String(r.part_of_speech ?? "[]"),
+        example_cn: String(r.example_cn ?? ""),
+        example_pinyin: String(r.example_pinyin ?? ""),
+        example_en: String(r.example_en ?? ""),
+        hsk3_level: Number(r.hsk3_level ?? 0),
       }));
     },
     [db]
