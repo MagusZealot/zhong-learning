@@ -107,3 +107,25 @@ export function useWords(db: Database) {
 
   return { fetchWords };
 }
+
+export function useBandCharacters(db: Database) {
+  const fetchBandCharacters = useCallback(
+    async (level: number): Promise<string[]> => {
+      const hskLevel = level >= 7 ? 7 : level;
+      const rows = await query(
+        db,
+        `
+        SELECT DISTINCT simplified AS hanzi
+        FROM vocabulary
+        WHERE hsk3_level = ?
+        ORDER BY simplified
+        `,
+        [hskLevel]
+      );
+      return rows.map((r) => String(r.hanzi ?? ""));
+    },
+    [db]
+  );
+
+  return { fetchBandCharacters };
+}

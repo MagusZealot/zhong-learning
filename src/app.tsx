@@ -6,6 +6,7 @@ import { Dashboard } from "./screens/Dashboard";
 import { WordList } from "./screens/WordList";
 import { Reading } from "./screens/Reading";
 import { Talking } from "./screens/Talking";
+import { Writing } from "./screens/Writing";
 import type { Database } from "./db/sql";
 import type { Word } from "./hooks/useProgress";
 
@@ -65,6 +66,9 @@ export default function App() {
     }
     if (tab === "reading") {
       return <Reading db={db} word={studyWord} onBack={onBackFromStudy} />;
+    }
+    if (tab === "writing") {
+      return <Writing db={db} word={studyWord} onBack={onBackFromStudy} />;
     }
     if (tab === "speaking") {
       return <Talking db={db} word={studyWord} onBack={onBackFromStudy} />;
