@@ -15,6 +15,7 @@ import {
   fetchDueTotal,
   fetchDueByLevel,
 } from "../hooks/useProgress";
+import { useBandUnlock } from "../hooks/useBandUnlock";
 import { ProgressRow } from "../components/ProgressRow";
 
 type Props = {
@@ -31,7 +32,9 @@ export function Dashboard({ db, skillType, onSelectBand }: Props) {
   const [dueByLevel, setDueByLevel] = useState<Record<number, number>>({});
   const [dueTotal, setDueTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [cue, setCue] = useState<string | null>(null);
   const { fetchSummary } = useProgress(db);
+  const { isUnlocked, loading: unlockLoading } = useBandUnlock(db);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -54,13 +57,23 @@ export function Dashboard({ db, skillType, onSelectBand }: Props) {
     load();
   }, [load]);
 
-  if (loading) {
+  if (loading || unlockLoading) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" />
       </View>
     );
   }
+
+  const handleSelectBand = (b: number) => {
+    if (!isUnlocked(b)) {
+      setCue(`Complete band ${b - 1} to unlock`);
+      return;
+    }
+    setCue(null);
+    setBand(b);
+    onSelectBand(b);
+  };
 
   return (
     <View style={styles.container}>
@@ -75,25 +88,36 @@ export function Dashboard({ db, skillType, onSelectBand }: Props) {
       <View style={styles.picker}>
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((b) => {
           const count = dueByLevel[b] ?? 0;
+          const enabled = isUnlocked(b);
           return (
             <Pressable
               key={b}
-              style={[styles.pill, band === b && styles.activePill]}
-              onPress={() => {
-                setBand(b);
-                onSelectBand(b);
-              }}
+              disabled={!enabled}
+              style={[
+                styles.pill,
+                band === b && styles.activePill,
+                !enabled && styles.lockedPill,
+              ]}
+              onPress={() => handleSelectBand(b)}
             >
               <Text
-                style={[styles.pillText, band === b && styles.activePillText]}
+                style={[
+                  styles.pillText,
+                  band === b && styles.activePillText,
+                  !enabled && styles.lockedPillText,
+                ]}
               >
                 {b}
               </Text>
-              {count > 0 && <Text style={styles.bandBadge}>{count}</Text>}
+              {count > 0 && enabled && (
+                <Text style={styles.bandBadge}>{count}</Text>
+              )}
             </Pressable>
           );
         })}
       </View>
+
+      {cue && <Text style={styles.cue}>{cue}</Text>}
 
       <FlatList
         data={[band]}
@@ -153,4 +177,15 @@ const styles = StyleSheet.create({
   activePill: { backgroundColor: "#0a7ea6", borderColor: "#0a7ea6" },
   pillText: { fontSize: 14, color: "#333" },
   activePillText: { color: "#fff", fontWeight: "700" },
+  lockedPill: {
+    opacity: 0.5,
+    borderColor: "#999",
+  },
+  lockedPillText: { color: "#999" },
+  cue: {
+    paddingHorizontal: 16,
+    marginTop: 4,
+    fontSize: 12,
+    color: "#b00020",
+  },
 });
