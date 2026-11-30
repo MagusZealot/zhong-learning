@@ -15,9 +15,10 @@ type Props = {
   skillType: SkillType;
   band: number;
   onBack: () => void;
+  onSelectWord?: (word: Word) => void;
 };
 
-export function WordList({ db, skillType, band, onBack }: Props) {
+export function WordList({ db, skillType, band, onBack, onSelectWord }: Props) {
   const [words, setWords] = useState<Word[]>([]);
   const [loading, setLoading] = useState(true);
   const { fetchWords } = useWords(db);
@@ -55,7 +56,7 @@ export function WordList({ db, skillType, band, onBack }: Props) {
         data={words}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <Pressable style={styles.row} onPress={() => {}}>
+          <Pressable style={styles.row} onPress={() => onSelectWord?.(item)}>
             <Text style={styles.word}>{item.simplified}</Text>
             <Text style={styles.meta}>
               {item.pinyin} · {item.part_of_speech}
