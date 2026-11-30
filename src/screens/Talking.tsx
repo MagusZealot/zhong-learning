@@ -7,9 +7,8 @@ import {
   ActivityIndicator,
 } from "react-native";
 import type { Database } from "../db/sql";
-import { query, exec } from "../db/sql";
+import { recordGrade } from "../db/writeSrs";
 import type { Word, SkillType } from "../hooks/useProgress";
-import { newProgress, updateSrs, type SrsProgress } from "../srs";
 /* eslint-disable import/no-unresolved */
 import {
   ExpoSpeechRecognitionModule,
@@ -48,48 +47,12 @@ export function Talking({ db, word, onBack }: Props) {
   const writeProgress = useCallback(
     async (grade: typeof CORRECT_GRADE) => {
       const now = Date.now();
-      const rows = await query(
-        db,
-        "SELECT status, ease_factor, interval_days, repetitions, next_review_at, last_reviewed_at FROM user_progress WHERE vocab_id = ? AND skill_type = ?",
-        [word.id, SPEAKING]
-      );
-      let progress: SrsProgress;
-      if (rows.length === 0) {
-        progress = newProgress(now);
-      } else {
-        const r = rows[0];
-        progress = {
-          status: String(r.status ?? "new") as SrsProgress["status"],
-          ease_factor: Number(r.ease_factor ?? 2.5),
-          interval_days: Number(r.interval_days ?? 0),
-          repetitions: Number(r.repetitions ?? 0),
-          next_review_at: Number(r.next_review_at ?? 0),
-          last_reviewed_at:
-            r.last_reviewed_at == null ? null : Number(r.last_reviewed_at),
-        };
-      }
-      const updated = updateSrs(progress, grade, now);
-      const params = [
-        updated.status,
-        updated.ease_factor,
-        updated.interval_days,
-        updated.repetitions,
-        updated.next_review_at,
-        updated.last_reviewed_at,
-      ];
-      if (rows.length === 0) {
-        await exec(
-          db,
-          "INSERT INTO user_progress (vocab_id, skill_type, status, ease_factor, interval_days, repetitions, next_review_at, last_reviewed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-          [word.id, SPEAKING, ...params]
-        );
-      } else {
-        await exec(
-          db,
-          "UPDATE user_progress SET status = ?, ease_factor = ?, interval_days = ?, repetitions = ?, next_review_at = ?, last_reviewed_at = ? WHERE vocab_id = ? AND skill_type = ?",
-          [...params, word.id, SPEAKING]
-        );
-      }
+      await recordGrade(db, {
+        vocabId: word.id,
+        skillType: SPEAKING,
+        grade,
+        now,
+      });
     },
     [db, word.id]
   );

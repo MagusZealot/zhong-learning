@@ -1,14 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import type { Database } from "../db/sql";
-import { query, exec } from "../db/sql";
-import {
-  updateSrs,
-  newProgress,
-  DEFAULT_PROGRESS,
-  type SrsProgress,
-  type Grade,
-} from "../srs";
+import { recordGrade } from "../db/writeSrs";
+import { type Grade } from "../srs";
 import { speak, getAvailableVoicesAsync } from "expo-speech";
 import type { Voice } from "expo-speech";
 import type { Word } from "../hooks/useProgress";
@@ -29,6 +23,7 @@ export function Reading({ db, word, onBack }: Props) {
   const [graded, setGraded] = useState(false);
   const [grade, setGrade] = useState<Grade | null>(null);
   const [autoRevealEnabled, setAutoRevealEnabled] = useState(false);
+  const [showExamples, setShowExamples] = useState(true);
   const autoRevealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -90,56 +85,12 @@ export function Reading({ db, word, onBack }: Props) {
       setGrade(g);
 
       const now = Date.now();
-      const rows = await query(
-        db,
-        `SELECT status, ease_factor, interval_days, repetitions, next_review_at, last_reviewed_at
-         FROM user_progress
-         WHERE vocab_id = ? AND skill_type = 'reading'`,
-        [word.id]
-      );
-      const row = rows[0];
-      const prev: SrsProgress = row
-        ? {
-            status: String(row.status ?? "new") as SrsProgress["status"],
-            ease_factor: Number(
-              row.ease_factor ?? DEFAULT_PROGRESS.ease_factor
-            ),
-            interval_days: Number(
-              row.interval_days ?? DEFAULT_PROGRESS.interval_days
-            ),
-            repetitions: Number(
-              row.repetitions ?? DEFAULT_PROGRESS.repetitions
-            ),
-            next_review_at: Number(row.next_review_at ?? now),
-            last_reviewed_at:
-              row.last_reviewed_at == null
-                ? null
-                : Number(row.last_reviewed_at),
-          }
-        : newProgress(now);
-      const updated = updateSrs(prev, g, now);
-
-      await exec(
-        db,
-        `INSERT INTO user_progress (vocab_id, skill_type, status, ease_factor, interval_days, repetitions, next_review_at, last_reviewed_at)
-         VALUES (?, 'reading', ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(vocab_id, skill_type) DO UPDATE SET
-           status = excluded.status,
-           ease_factor = excluded.ease_factor,
-           interval_days = excluded.interval_days,
-           repetitions = excluded.repetitions,
-           next_review_at = excluded.next_review_at,
-           last_reviewed_at = excluded.last_reviewed_at`,
-        [
-          word.id,
-          updated.status,
-          updated.ease_factor,
-          updated.interval_days,
-          updated.repetitions,
-          updated.next_review_at,
-          updated.last_reviewed_at,
-        ]
-      );
+      await recordGrade(db, {
+        vocabId: word.id,
+        skillType: "reading",
+        grade: g,
+        now,
+      });
     },
     [db, word.id, graded, clearAutoReveal]
   );
@@ -191,6 +142,14 @@ export function Reading({ db, word, onBack }: Props) {
             Auto-reveal 8s: {autoRevealEnabled ? "on" : "off"}
           </Text>
         </Pressable>
+        <Pressable
+          style={styles.toggle}
+          onPress={() => setShowExamples(!showExamples)}
+        >
+          <Text style={styles.toggleText}>
+            Examples: {showExamples ? "on" : "off"}
+          </Text>
+        </Pressable>
       </View>
 
       {revealed ? (
@@ -199,7 +158,7 @@ export function Reading({ db, word, onBack }: Props) {
           <Text style={styles.pinyin}>{word.pinyin}</Text>
           <Text style={styles.label}>Meaning</Text>
           <Text>{word.definitions}</Text>
-          {word.example_cn ? (
+          {word.example_cn && showExamples ? (
             <>
               <Text style={styles.label}>Example</Text>
               <Text style={styles.exampleCn}>{word.example_cn}</Text>
