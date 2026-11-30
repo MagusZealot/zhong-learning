@@ -12,6 +12,8 @@ import {
   useProgress,
   type SkillType,
   type LevelSummary,
+  fetchDueTotal,
+  fetchDueByLevel,
 } from "../hooks/useProgress";
 import { ProgressRow } from "../components/ProgressRow";
 
@@ -26,18 +28,27 @@ export function Dashboard({ db, skillType, onSelectBand }: Props) {
   const [summaries, setSummaries] = useState<
     Record<number, LevelSummary | null>
   >({});
+  const [dueByLevel, setDueByLevel] = useState<Record<number, number>>({});
+  const [dueTotal, setDueTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const { fetchSummary } = useProgress(db);
 
   const load = useCallback(async () => {
     setLoading(true);
+    const now = Date.now();
     const fetched: Record<number, LevelSummary | null> = {};
     for (let b = 1; b <= 9; b++) {
       fetched[b] = await fetchSummary(skillType, b);
     }
+    const [total, byLevel] = await Promise.all([
+      fetchDueTotal(db, now),
+      fetchDueByLevel(db, now),
+    ]);
     setSummaries(fetched);
+    setDueByLevel(byLevel);
+    setDueTotal(total);
     setLoading(false);
-  }, [skillType, fetchSummary]);
+  }, [skillType, db, fetchSummary]);
 
   useEffect(() => {
     load();
@@ -55,23 +66,33 @@ export function Dashboard({ db, skillType, onSelectBand }: Props) {
     <View style={styles.container}>
       <Text style={styles.title}>{skillType} — HSK Dashboard</Text>
 
+      {dueTotal > 0 && (
+        <View style={styles.totalBadgeContainer}>
+          <Text style={styles.totalBadge}>Total due: {dueTotal}</Text>
+        </View>
+      )}
+
       <View style={styles.picker}>
-        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((b) => (
-          <Pressable
-            key={b}
-            style={[styles.pill, band === b && styles.activePill]}
-            onPress={() => {
-              setBand(b);
-              onSelectBand(b);
-            }}
-          >
-            <Text
-              style={[styles.pillText, band === b && styles.activePillText]}
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((b) => {
+          const count = dueByLevel[b] ?? 0;
+          return (
+            <Pressable
+              key={b}
+              style={[styles.pill, band === b && styles.activePill]}
+              onPress={() => {
+                setBand(b);
+                onSelectBand(b);
+              }}
             >
-              {b}
-            </Text>
-          </Pressable>
-        ))}
+              <Text
+                style={[styles.pillText, band === b && styles.activePillText]}
+              >
+                {b}
+              </Text>
+              {count > 0 && <Text style={styles.bandBadge}>{count}</Text>}
+            </Pressable>
+          );
+        })}
       </View>
 
       <FlatList
@@ -100,7 +121,28 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 12,
   },
+  totalBadgeContainer: {
+    paddingHorizontal: 16,
+    marginBottom: 8,
+  },
+  totalBadge: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#b00020",
+  },
+  bandBadge: {
+    position: "absolute",
+    top: -6,
+    right: -6,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: "#b00020",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   pill: {
+    position: "relative",
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 1,
