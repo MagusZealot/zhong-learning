@@ -4,10 +4,12 @@ import { openDb } from "./db/sql";
 import { loadAssetDb } from "./db/loadAssetDb";
 import { Dashboard } from "./screens/Dashboard";
 import { WordList } from "./screens/WordList";
+import { Writing } from "./screens/Writing";
 import type { Database } from "./db/sql";
+import type { Word } from "./hooks/useProgress";
 
 type Tab = "reading" | "writing" | "speaking";
-type Screen = "dashboard" | "wordlist";
+type Screen = "dashboard" | "wordlist" | "study";
 
 const TABS: Record<Tab, string> = {
   reading: "Reading",
@@ -19,6 +21,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("reading");
   const [screen, setScreen] = useState<Screen>("dashboard");
   const [band, setBand] = useState(1);
+  const [studyWord, setStudyWord] = useState<Word | null>(null);
   const [db, setDb] = useState<Database | null>(null);
   const [dbLoading, setDbLoading] = useState(true);
 
@@ -70,12 +73,25 @@ export default function App() {
             setScreen("wordlist");
           }}
         />
+      ) : screen === "study" ? (
+        <Writing
+          db={db}
+          word={studyWord!}
+          onBack={() => {
+            setScreen("wordlist");
+            setStudyWord(null);
+          }}
+        />
       ) : (
         <WordList
           db={db}
           skillType={tab}
           band={band}
           onBack={() => setScreen("dashboard")}
+          onSelectWord={(word) => {
+            setStudyWord(word);
+            setScreen("study");
+          }}
         />
       )}
     </View>

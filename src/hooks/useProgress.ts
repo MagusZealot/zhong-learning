@@ -52,6 +52,7 @@ export type Word = {
   pinyin: string;
   definitions: string;
   part_of_speech: string;
+  hsk3_level: number;
 };
 
 export function useWords(db: Database) {
@@ -61,7 +62,7 @@ export function useWords(db: Database) {
       const rows = await query(
         db,
         `
-        SELECT id, simplified, traditional, pinyin, definitions, part_of_speech
+        SELECT id, simplified, traditional, pinyin, definitions, part_of_speech, hsk3_level
         FROM vocabulary
         WHERE hsk3_level = ?
         ORDER BY id
@@ -76,10 +77,33 @@ export function useWords(db: Database) {
         pinyin: String(r.pinyin ?? ""),
         definitions: String(r.definitions ?? "[]"),
         part_of_speech: String(r.part_of_speech ?? "[]"),
+        hsk3_level: Number(r.hsk3_level ?? 0),
       }));
     },
     [db]
   );
 
   return { fetchWords };
+}
+
+export function useBandCharacters(db: Database) {
+  const fetchBandCharacters = useCallback(
+    async (level: number): Promise<string[]> => {
+      const hskLevel = level >= 7 ? 7 : level;
+      const rows = await query(
+        db,
+        `
+        SELECT DISTINCT simplified AS hanzi
+        FROM vocabulary
+        WHERE hsk3_level = ?
+        ORDER BY simplified
+        `,
+        [hskLevel]
+      );
+      return rows.map((r) => String(r.hanzi ?? ""));
+    },
+    [db]
+  );
+
+  return { fetchBandCharacters };
 }
