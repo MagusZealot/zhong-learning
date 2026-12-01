@@ -6,7 +6,10 @@
     "lint": "eslint . --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "prepare": "husky"
+    "prepare": "husky",
+    "export": "expo export --platform web",
+    "postexport": "node scripts/inject-require-shim.js",
+    "dev:web": "node scripts/dev-web.js"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",

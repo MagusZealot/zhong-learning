@@ -1,4 +1,4 @@
-import initSqlJs from "sql.js/dist/sql-wasm-inline";
+import initSqlJs from "sql.js/dist/sql-wasm-inline.js";
 import { Database as SqlDatabase, type BindParams } from "sql.js";
 
 export type Database = SqlDatabase;

@@ -1,3 +1,11 @@
 module.exports = {
-  presets: ["babel-preset-expo"],
+  presets: [
+    [
+      "babel-preset-expo",
+      {
+        web: { enableBabelRuntime: false },
+        native: { enableBabelRuntime: false },
+      },
+    ],
+  ],
 };

@@ -11,12 +11,13 @@
     "strict": true,
     "forceConsistentCasingInFileNames": true,
     "ignoreDeprecations": "5.0",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-native"
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.d.ts"],
-  "exclude": ["node_modules", ".expo", "zhong-learning"]
+  "exclude": ["node_modules", ".expo", "zhong-learning"],
+  "extends": "expo/tsconfig.base"
 }
