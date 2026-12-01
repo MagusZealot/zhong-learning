@@ -3,8 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import type { Database } from "../db/sql";
 import { recordGrade } from "../db/writeSrs";
 import { type Grade } from "../srs";
-import { speak, getAvailableVoicesAsync } from "expo-speech";
-import type { Voice } from "expo-speech";
+import { useSpeechSynthesis } from "../hooks/useSpeechSynthesis";
 import type { Word } from "../hooks/useProgress";
 
 const AUTO_REVEAL_DELAY_MS = 8000;
@@ -54,17 +53,11 @@ export function Reading({ db, word, onBack }: Props) {
     }, AUTO_REVEAL_DELAY_MS);
   }, [autoRevealEnabled, revealed, graded, clearAutoReveal]);
 
+  const { speak: speakText } = useSpeechSynthesis();
+
   const speakWord = useCallback(async () => {
-    try {
-      const voices = await getAvailableVoicesAsync();
-      const zhVoice = voices.find((v: Voice) =>
-        String(v.language ?? "").startsWith("zh")
-      );
-      await speak(word.simplified, { voice: zhVoice, language: "zh-CN" });
-    } catch {
-      // Audio unavailable on this build; silently no-op.
-    }
-  }, [word.simplified]);
+    await speakText(word.simplified, "zh-CN");
+  }, [word.simplified, speakText]);
 
   const handleReveal = useCallback(() => {
     clearAutoReveal();
