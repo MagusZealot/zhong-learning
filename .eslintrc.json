@@ -1,10 +1,16 @@
 {
   "extends": ["eslint-config-expo"],
   "parserOptions": {
-    "project": ["./tsconfig.json"]
+    "project": ["zhong-learning/tsconfig.json"]
   },
-  "ignorePatterns": ["node_modules", ".expo", "dist", "build"],
-  "rules": {
-    "import/no-unresolved": ["error", { "ignore": ["^expo-speech$"] }]
-  }
+  "ignorePatterns": ["node_modules", ".expo", "dist", "build", ".agents", "research"],
+  "settings": {
+    "import/resolver": {
+      "typescript": {
+        "project": ["zhong-learning/tsconfig.json"]
+      },
+      "node": {}
+    }
+  },
+  "rules": {}
 }
