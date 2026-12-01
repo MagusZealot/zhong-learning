@@ -39,6 +39,11 @@ jobs:
       - name: Export web bundle
         run: npx expo export --platform web --output-dir dist
 
+      - name: Publish pre-built database for web
+        run: |
+          mkdir -p dist/assets/db
+          cp assets/db/hsk.db dist/assets/db/hsk.db
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
