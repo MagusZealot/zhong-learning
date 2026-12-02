@@ -28,6 +28,10 @@ Wayfinder research findings live in `research/` (e.g. `writing-medians.md`, `exp
 ### Source tree
 
 - `src/` — app shell (`app.tsx`), screens (Dashboard, WordList, Reading, Writing, Talking), db layer (`sql`, `loadAssetDb`, `writeSrs`, `dueQueue`, `bandUnlock`), hooks (`useProgress`, `useBandUnlock`, `useSessionLimits`), SRS (`srs.ts`), writing/compare logic (`writing/deviation.ts`, `compare/talking.ts`), types.
+- `scripts/` — `seed-db.js` (pre-builds `assets/db/hsk.db`), `inject-require-shim.js` (post-build shim for `dist/index.html`), `dev-web.js` (runs `expo export` then serves `dist/`).
+- `metro.config.js` — Metro bundler config for `expo export`/web; set `transformer.enableBabelRCLookup` to make Metro read `babel.config.js`.
+- `babel.config.js` — Babel preset options for `babel-preset-expo`; only read by Metro when `enableBabelRCLookup` is true.
+- `tsconfig.json` — extends `expo/tsconfig.base`; `moduleResolution: bundler`.
+- `dist/` — gitignored static web export output (`npm run export`).
 - `research/` — per-mode specs and wayfinder research findings.
-- `scripts/` — `seed-db.js` (pre-builds `assets/db/hsk.db` from itsyujay/hsk3-vocabulary).
 - `tests/` — data/db/session/writing test suites (Jest).
