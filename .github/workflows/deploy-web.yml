@@ -27,22 +27,8 @@ jobs:
 
       - run: npm ci
 
-      - name: Ensure pre-built database exists
-        run: |
-          if [ ! -f assets/db/hsk.db ]; then
-            echo "hsk.db not found, generating from seed..."
-            curl -fsSL https://raw.githubusercontent.com/itsyujay/hsk3-vocabulary/main/hsk3_words.json -o hsk3_words.json \
-              || curl -fsSL https://raw.githubusercontent.com/itsyujay/hsk3-vocabulary/master/hsk3_words.json -o hsk3_words.json
-            node scripts/seed-db.js hsk3_words.json assets/db/hsk.db
-          fi
-
-      - name: Export web bundle
-        run: npx expo export --platform web --output-dir dist
-
-      - name: Publish pre-built database for web
-        run: |
-          mkdir -p dist/assets/db
-          cp assets/db/hsk.db dist/assets/db/hsk.db
+      - name: Build static site (Vite, base /zhong-learning/)
+        run: npm run build
 
       - uses: actions/upload-pages-artifact@v3
         with:
