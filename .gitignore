@@ -5,6 +5,8 @@
 # expo
 .expo/
 .web/
+/dist/
+/web-build/
 
 # ios
 /ios/Pods/
@@ -35,3 +37,6 @@ Thumbs.db
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# nested duplicate project copy
+/zhong-learning/

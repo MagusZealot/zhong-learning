@@ -1,6 +1,11 @@
 module.exports = {
   presets: [
-    ["@babel/preset-env", { targets: { node: "current" } }],
-    "@babel/preset-typescript",
+    [
+      "babel-preset-expo",
+      {
+        web: { enableBabelRuntime: false },
+        native: { enableBabelRuntime: false },
+      },
+    ],
   ],
 };

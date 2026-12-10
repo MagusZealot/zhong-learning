@@ -1,27 +1,65 @@
 # Coding Standards — zhong-learning
 
-Judgement calls reviewers enforce. Mechanical rules (lint via eslint-config-expo + prettier, typecheck via tsc, tests via jest) are enforced by pre-commit and CI and are not repeated here.
+Judgement calls reviewers enforce. Mechanical rules (ESLint, `tsc --noEmit`, `vitest run`) are
+enforced by `.github/workflows/ci.yml` and are not repeated here.
 
-## Study-mode screens must not duplicate the SRS write path
+Stack: Vite + React + TypeScript, static GitHub Pages at `/zhong-learning/`, no database, no
+IndexedDB, no Expo/React Native.
 
-Reading, Talking, and Writing each read a `user_progress` row, apply `updateSrs`, and upsert it by `(vocab_id, skill_type)`. Do not reimplement that block per screen. Call `src/db/writeSrs.ts` `recordGrade(db, { vocabId, skillType, grade, now })` instead. If you add a fourth study mode, reuse `recordGrade`, don't copy it.
+## SM-2 grading
 
-Rationale: any SRS field change is shotgun surgery across every screen that duplicates it.
+The canonical SM-2 grade mapping is specified in `docs/srs-review-summary.md` (adopted via
+wayfinder ticket #61) and summarized in `docs/srs.md`. Every mode (Reading, Writing, Talking)
+and every SRS test must use this mapping. Do not diverge by mode.
 
-## Share SQL test fixtures
+- `src/srs.ts` is the single implementation of `applyGrade` / `initialEntry` / `isDue`.
+- Do not re-implement SM-2 math in components.
 
-Data-layer tests (`tests/data/*`) each need `vocabulary` + `user_progress` schema plus seed helpers. Do not triplicate `createDb` / `insertVocab` / `insertProgress`. Extract a shared fixture module and import it.
+## Progress schema (localStorage)
 
-Rationale: schema changes become one edit instead of N.
+Key: `zhong_progress|${wordId}|${skillType}` where `skillType` is `reading` | `writing` |
+`speaking`.
 
-## Canvas rendering must not be duplicated per mode
+Entry shape (see `src/types.ts`): `wordId`, `skillType`, `interval`, `ease`, `nextReview`,
+`repetitions`.
 
-Writing renders `<DrawingCanvas>` plus an identical `PanGestureHandler` block in two places (animation + drawing). Parameterize into one `renderCanvas` taking stroke data as a prop.
+- New words start at `interval: 0`, `ease: 2.5`, `repetitions: 0`, due immediately.
+- `nextReview = Date.now() + interval * 24 * 60 * 60 * 1000` (Again: now + 60 s).
+- Progress import (`Talking.tsx handleImport`) must validate every required field
+  (`wordId`, `skillType`, `interval`, `ease`, `nextReview`, `repetitions`) and reject
+  non-numeric / out-of-range values (NaN, negative ease, negative interval) before merging.
 
-Rationale: one canvas component, not two copies that drift.
+## Data schema (`public/data/hsk.json`)
 
-## Avoid threading data-clump props across screens
+Entry shape (see `src/types.ts`): `wordId`, `hanzi`, `pinyin` (tone marks), `english`,
+`level` (1–6 individually, 7 = Bands 7–9), `example_sentence`.
 
-`{ db, word, onBack }` travels together into Reading, Talking, and Writing. Pass a typed object (or keep study-word state in `App`) rather than splatting the same three primitives at three call sites.
+- Do not overwrite the full word list with only due cards (Reading mode). Keep the full level
+  list intact and filter for due cards as a separate review queue.
 
-Rationale: a clump travelling together signals a type wanting to be born.
+## Component mount lifecycle
+
+- `hanzi-writer` `HanziWriter.create()` must be called only after its container DOM node
+  mounts (effect keyed on the quiz stage), not during render/`startQuiz`. Destroy/cancel the
+  writer on unmount or stage change. Show the canvas only once the writer is ready.
+- Talking mode: exactly one card-advance trigger per card (recognition end OR fallback submit OR
+  Next card, not all three); verdict shown before advancing; no stale verdicts on the next prompt.
+
+## Tests
+
+- Vitest + React Testing Library + jest-dom, jsdom env, colocated `.test.ts` / `.test.tsx`.
+- `npm test` = `vitest run`.
+- Mock `hanzi-writer` and `SpeechRecognition`/`webkitSpeechRecognition`; do not render the real
+  writer or stub browser APIs via MSW.
+- Use `vi.setSystemTime(...)` for deterministic `nextReview`/`isDue` assertions.
+
+## Docs rule
+
+Every slice/ticket changing architecture, data schemas, or SRS grading rules updates
+`README.md` and `docs/` (`data.md`, `srs.md`) as an explicit acceptance criterion.
+
+## Out of scope
+
+Duolingo-like product features (dashboard, ordered lessons, listening, sentence-building,
+traditional-character teaching, accounts/sync, PWA beyond static GitHub Pages) are deferred to a
+future spec and must not appear in this stack.

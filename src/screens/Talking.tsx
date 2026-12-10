@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import {
   View,
   Text,
@@ -9,12 +9,7 @@ import {
 import type { Database } from "../db/sql";
 import { recordGrade } from "../db/writeSrs";
 import type { Word, SkillType } from "../hooks/useProgress";
-/* eslint-disable import/no-unresolved */
-import {
-  ExpoSpeechRecognitionModule,
-  type SpeechRecognitionEvent,
-} from "expo-speech-recognition";
-/* eslint-enable import/no-unresolved */
+import { useSpeechRecognition } from "../hooks/useSpeechRecognition";
 import { judgeTalking } from "../compare/talking";
 
 const SPEAKING: SkillType = "speaking";
@@ -31,18 +26,34 @@ type Props = {
 };
 
 export function Talking({ db, word, onBack }: Props) {
-  const [status, setStatus] = useState<Status>("idle");
+  const [uiStatus, setUiStatus] = useState<Status>("idle");
   const [confidence, setConfidence] = useState(0);
   const [error, setError] = useState("");
-  const subscriptionRef = useRef<{ remove: () => void } | null>(null);
-  const modelDownloadedRef = useRef(false);
+  const autoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
 
-  const cleanupSubscription = useCallback(() => {
-    if (subscriptionRef.current) {
-      subscriptionRef.current.remove();
-      subscriptionRef.current = null;
+  const {
+    status: sttStatus,
+    confidence: sttConfidence,
+    error: sttError,
+    start: startStt,
+    stop: stopStt,
+  } = useSpeechRecognition();
+
+  const cleanupTimer = useCallback(() => {
+    if (autoAdvanceTimerRef.current) {
+      clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
     }
   }, []);
+
+  useEffect(() => {
+    return () => {
+      cleanupTimer();
+      stopStt();
+    };
+  }, [cleanupTimer, stopStt]);
 
   const writeProgress = useCallback(
     async (grade: typeof CORRECT_GRADE) => {
@@ -57,138 +68,61 @@ export function Talking({ db, word, onBack }: Props) {
     [db, word.id]
   );
 
-  const judge = useCallback(
-    async (transcript: string, confidence: number) => {
-      const result = judgeTalking(transcript, word.simplified, confidence);
+  const handleJudgment = useCallback(
+    async (transcript: string, conf: number) => {
+      const result = judgeTalking(transcript, word.simplified, conf);
       if (result.correct) {
-        setStatus("correct");
+        setUiStatus("correct");
         await writeProgress(CORRECT_GRADE);
-        setTimeout(() => {
-          setStatus("idle");
+        autoAdvanceTimerRef.current = setTimeout(() => {
+          setUiStatus("idle");
           setConfidence(0);
         }, AUTO_ADVANCE_MS);
       } else {
-        setStatus("incorrect");
+        setUiStatus("incorrect");
       }
     },
     [word.simplified, writeProgress]
   );
 
-  const handleResult = useCallback(
-    (event: SpeechRecognitionEvent) => {
-      const result = event.results?.[0];
-      if (!result) return;
-      setConfidence(result.confidence ?? 0);
-      if (event.isFinal) {
-        void judge(result.transcript, result.confidence ?? 0);
-      }
-    },
-    [judge]
-  );
+  const startListening = useCallback(() => {
+    setUiStatus("checking");
+    setError("");
+    setConfidence(0);
+    void startStt((transcript, conf) => {
+      setConfidence(conf);
+      void handleJudgment(transcript, conf);
+    }, "zh-CN");
+  }, [startStt, handleJudgment]);
 
   useEffect(() => {
-    let active = true;
-    (async () => {
-      if (status !== "idle") return;
-      setError("");
-      setConfidence(0);
-      setStatus("checking");
-
-      let available = false;
-      try {
-        available = await ExpoSpeechRecognitionModule.isRecognitionAvailable();
-      } catch {
-        available = false;
-      }
-      if (!available) {
-        if (active) {
-          setStatus("error");
-          setError("On-device recognition is not available on this device.");
-        }
-        return;
-      }
-
-      let supportsOnDevice = false;
-      try {
-        supportsOnDevice =
-          await ExpoSpeechRecognitionModule.supportsOnDeviceRecognition();
-      } catch {
-        supportsOnDevice = false;
-      }
-      if (!supportsOnDevice) {
-        if (active) {
-          setStatus("error");
-          setError("On-device recognition is not supported for this locale.");
-        }
-        return;
-      }
-
-      let permsGranted = false;
-      try {
-        const perms =
-          await ExpoSpeechRecognitionModule.requestMicrophonePermissionsAsync();
-        permsGranted = perms.granted === true;
-      } catch {
-        permsGranted = false;
-      }
-      if (!permsGranted) {
-        if (active) {
-          setStatus("error");
-          setError("Microphone permission is required for Talking mode.");
-        }
-        return;
-      }
-
-      if (!modelDownloadedRef.current) {
-        try {
-          await ExpoSpeechRecognitionModule.androidTriggerOfflineModelDownload({
-            locale: "zh-CN",
-          });
-          modelDownloadedRef.current = true;
-        } catch {
-          // One-time offline model download; non-fatal if unsupported (pre-Android 13).
-        }
-      }
-
-      try {
-        await ExpoSpeechRecognitionModule.start({
-          lang: "zh-CN",
-          requiresOnDeviceRecognition: true,
-          interimResults: true,
-          iosTaskHint: "confirmation",
-          androidIntentOptions: { EXTRA_LANGUAGE_MODEL: "web_search" },
-          contextualStrings: [word.simplified],
-        });
-        if (!active) return;
-        const sub = ExpoSpeechRecognitionModule.addListener(
-          "result",
-          handleResult
-        );
-        subscriptionRef.current = sub;
-        setStatus("listening");
-      } catch (err: unknown) {
-        if (active) {
-          setStatus("error");
-          setError(
-            err instanceof Error ? err.message : "Failed to start recognition."
-          );
-        }
-      }
-    })();
-    return () => {
-      active = false;
-      cleanupSubscription();
-    };
-  }, [status, word.id, word.simplified, handleResult, cleanupSubscription]);
+    if (sttStatus === "error") {
+      setUiStatus("error");
+      setError(sttError ?? "Speech recognition failed.");
+      return;
+    }
+    if (sttStatus === "listening") {
+      setUiStatus("listening");
+      setConfidence(sttConfidence);
+      return;
+    }
+    if (sttStatus === "idle" && uiStatus === "checking") {
+      // STT went idle without producing a result (e.g. denied permission)
+      setUiStatus("error");
+      setError("Speech recognition failed to start.");
+    }
+  }, [sttStatus, sttConfidence, uiStatus]);
 
   const revealTarget = word.simplified;
 
   const onPressAgain = useCallback(() => {
-    setStatus("idle");
+    cleanupTimer();
+    setUiStatus("idle");
     setConfidence(0);
-  }, []);
+    setError("");
+  }, [cleanupTimer]);
 
-  if (status === "error") {
+  if (uiStatus === "error") {
     return (
       <View style={styles.container}>
         <Text style={styles.error}>{error}</Text>
@@ -209,19 +143,19 @@ export function Talking({ db, word, onBack }: Props) {
         {word.simplified} <Text style={styles.pinyin}>{word.pinyin}</Text>
       </Text>
 
-      {status === "listening" ? (
+      {uiStatus === "listening" ? (
         <>
           <ActivityIndicator size="large" style={styles.spinner} />
           <Text style={styles.hint}>
             Speak the Hanzi… ({Math.round(confidence * 100)}%)
           </Text>
         </>
-      ) : status === "correct" ? (
+      ) : uiStatus === "correct" ? (
         <>
           <Text style={styles.correct}>✓ Correct</Text>
           <Text style={styles.hint}>Advancing…</Text>
         </>
-      ) : status === "incorrect" ? (
+      ) : uiStatus === "incorrect" ? (
         <>
           <Text style={styles.incorrect}>✗ Incorrect</Text>
           <Text style={styles.reveal}>Target: {revealTarget}</Text>
@@ -230,7 +164,14 @@ export function Talking({ db, word, onBack }: Props) {
           </Pressable>
         </>
       ) : (
-        <Text style={styles.hint}>Getting ready…</Text>
+        <>
+          <Text style={styles.hint}>Getting ready…</Text>
+          {uiStatus === "idle" && (
+            <Pressable style={styles.startBtn} onPress={startListening}>
+              <Text style={styles.startText}>Start listening</Text>
+            </Pressable>
+          )}
+        </>
       )}
     </View>
   );
@@ -272,4 +213,6 @@ const styles = StyleSheet.create({
   reveal: { textAlign: "center", color: "#333", marginBottom: 12 },
   tryAgain: { alignSelf: "center" },
   tryAgainText: { fontSize: 14, color: "#0a7ea6" },
+  startBtn: { alignSelf: "center", marginTop: 12 },
+  startText: { fontSize: 14, color: "#0a7ea6" },
 });

@@ -15,6 +15,10 @@
       "fallbackToCacheTimeout": 0
     },
     "assetBundlePatterns": ["**/*"],
+    "web": {
+      "output": "single",
+      "favicon": "./assets/icon.png"
+    },
     "ios": {
       "bundleIdentifier": "com.maguszealot.zhonglearning",
       "buildNumber": "0.1.0",
