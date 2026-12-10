@@ -3,9 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "lint": "eslint . --ext .ts,.tsx",
-    "typecheck": "tsc --noEmit",
-    "test": "jest",
+    "lint": "npm --prefix zhong-learning run lint",
+    "typecheck": "npm --prefix zhong-learning run typecheck",
+    "test": "npm --prefix zhong-learning run test",
     "prepare": "husky",
     "export": "expo export --platform web",
     "postexport": "node scripts/inject-require-shim.js",

@@ -16,6 +16,10 @@ jobs:
           node-version: "24"
           cache: "npm"
       - run: npm ci
+        working-directory: zhong-learning
       - run: npm run lint
+        working-directory: zhong-learning
       - run: npm run typecheck
+        working-directory: zhong-learning
       - run: npm test
+        working-directory: zhong-learning
