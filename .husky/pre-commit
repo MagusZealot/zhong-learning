@@ -1,0 +1,5 @@
+#!/bin/sh
+cd zhong-learning || exit 1
+npx lint-staged
+npm run typecheck
+npm run test

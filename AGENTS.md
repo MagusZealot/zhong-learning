@@ -4,7 +4,7 @@
 
 ## Repo layout
 
-- `zhong-learning/` — Vite + React + TypeScript app (its own `package.json`, `src/`, `tests/`, `AGENTS.md`)
+- `zhong-learning/` — Vite + React + TypeScript app (its own `package.json`, `src/`, `tests/`, `AGENTS.md`). Tracked even though root `.gitignore` lists `/zhong-learning/`; use `git add -f` for new files under it. All `npm` commands run with `working-directory: zhong-learning/` (see `.github/workflows/ci.yml`).
 - `.github/workflows/` — CI and deploy workflows
 - `docs/` — domain docs (`data.md`, `srs.md` in `zhong-learning/docs/`)
 

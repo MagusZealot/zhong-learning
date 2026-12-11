@@ -58,6 +58,9 @@ Entry shape (see `src/types.ts`): `wordId`, `hanzi`, `pinyin` (tone marks), `eng
 - Mock `hanzi-writer` and `SpeechRecognition`/`webkitSpeechRecognition`; do not render the real
   writer or stub browser APIs via MSW.
 - Use `vi.setSystemTime(...)` for deterministic `nextReview`/`isDue` assertions.
+- Test files must not rely on implicit global test types (`describe`, `it`, `expect`,
+  `beforeEach`). Every test file is covered by `src/test-globals.d.ts` (`/// <reference types="vitest/globals" />`);
+  do not add a second type source, and never install `@types/jest` or `@types/mocha` as a substitute.
 
 ## Docs rule
 
