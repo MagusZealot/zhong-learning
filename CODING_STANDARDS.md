@@ -6,6 +6,12 @@ enforced by `.github/workflows/ci.yml` and are not repeated here.
 Stack: Vite + React + TypeScript, static GitHub Pages at `/zhong-learning/`, no database, no
 IndexedDB, no Expo/React Native.
 
+## Lint config
+
+If `eslint-plugin-react` or `eslint-plugin-react-hooks` appear in `devDependencies`,
+they must be referenced in `eslint.config.js`. Installed but unwired plugins are
+silently skipped by ESLint, so lint passes without checking React code.
+
 ## SM-2 grading
 
 The canonical SM-2 grade mapping is specified in `docs/srs-review-summary.md` (adopted via

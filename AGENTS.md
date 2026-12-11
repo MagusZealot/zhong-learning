@@ -1,5 +1,7 @@
 # zhong-learning — HSK 3.0 flashcard web app
 
+> The canonical app lives in `zhong-learning/`; run all npm commands there.
+
 ## Repo layout
 
 - `zhong-learning/` — Vite + React + TypeScript app (its own `package.json`, `src/`, `tests/`, `AGENTS.md`)
