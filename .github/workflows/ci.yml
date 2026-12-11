@@ -15,7 +15,12 @@ jobs:
         with:
           node-version: "24"
           cache: "npm"
+          cache-dependency-path: zhong-learning/package-lock.json
       - run: npm ci
+        working-directory: zhong-learning
       - run: npm run lint
+        working-directory: zhong-learning
       - run: npm run typecheck
+        working-directory: zhong-learning
       - run: npm test
+        working-directory: zhong-learning

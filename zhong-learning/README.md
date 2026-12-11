@@ -47,11 +47,11 @@ Key: `zhong_progress|${wordId}|${skillType}`
 New words start at `interval: 0`, `ease: 2.5`, `repetitions: 0`, due immediately.
 
 SM-2 grade mapping (Again/Hard/Good/Easy):
-- Again: `repetitions = 0`, `interval = 1`, `ease = max(1.3, ease - 0.2)`
-- Hard: `repetitions = 0`, `interval = 1`, `ease = max(1.3, ease - 0.15)`
-- Good: `repetitions += 1`, `interval = round(interval * ease)`
-- Easy: `repetitions += 1`, `interval = round(interval * ease * 1.3)`, `ease += 0.15`
-`nextReview = Date.now() + interval * 24 * 60 * 60 * 1000`. Ease floor 1.3, interval floor 1 day.
+- Again: `repetitions = 0`, `interval = 1 minute` (nextReview = now + 60 s; 1-day fallback), `ease = max(1.3, min(3.0, ease - 0.2))`
+- Hard: `repetitions` unchanged, `interval = max(1, round(interval * ease))`, `ease = max(1.3, min(3.0, ease - 0.15))`
+- Good: `repetitions += 1`, first (reps 0→1) `interval = 6`, else `interval = max(1, round(interval * ease))`, ease unchanged
+- Easy: `repetitions += 1`, first (reps 0→1) `interval = 4`, else `interval = max(1, round(interval * ease * 1.3))`, `ease = min(3.0, max(1.3, ease + 0.15))`
+`nextReview = Date.now() + interval * 24 * 60 * 60 * 1000` (Again: now + 60 s). Ease floor 1.3, ease ceiling 3.0, interval floor 1 day (Again = 1 minute).
 
 ## Export/Import payload
 

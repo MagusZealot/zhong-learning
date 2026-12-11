@@ -24,15 +24,18 @@ jobs:
         with:
           node-version: "24"
           cache: "npm"
+          cache-dependency-path: zhong-learning/package-lock.json
 
       - run: npm ci
+        working-directory: zhong-learning
 
       - name: Build static site (Vite, base /zhong-learning/)
         run: npm run build
+        working-directory: zhong-learning
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: zhong-learning/dist
 
   deploy:
     environment:
