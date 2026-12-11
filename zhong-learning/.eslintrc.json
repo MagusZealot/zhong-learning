@@ -1,0 +1,16 @@
+{
+  "extends": ["eslint-config-expo"],
+  "parserOptions": {
+    "project": ["./tsconfig.json"]
+  },
+  "ignorePatterns": ["node_modules", ".expo", "dist", "build"],
+  "settings": {
+    "import/resolver": {
+      "typescript": {
+        "project": ["./tsconfig.json"]
+      },
+      "node": {}
+    }
+  },
+  "rules": {}
+}
