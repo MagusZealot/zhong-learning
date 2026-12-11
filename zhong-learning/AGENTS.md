@@ -6,8 +6,7 @@ Vite + React + TypeScript, static build to `dist/`, base `/zhong-learning/`, dep
 
 ## Source tree
 
-- `src/` — App shell (`App.tsx`), screens (`Reading.tsx`, `Writing.tsx`, `Talking.tsx`), SRS (`srs.ts`), types (`types.ts`), entry (`main.tsx`)
-- `tests/` — colocated test files (`.test.ts` / `.test.tsx`) run with Vitest
+- `src/` — App shell (`App.tsx`), screens (`Reading.tsx`, `Writing.tsx`, `Talking.tsx`), SRS (`srs.ts`), types (`types.ts`), entry (`main.tsx`), colocated test files (`.test.ts` / `.test.tsx`) run with Vitest
 - `docs/` — `data.md`, `srs.md`
 - `public/data/hsk.json` — static HSK vocabulary dataset
 - `scripts/` — `seed-db.js`, `inject-require-shim.js`, `dev-web.js`

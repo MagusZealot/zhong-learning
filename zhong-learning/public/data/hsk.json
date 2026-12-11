@@ -1,0 +1,282 @@
+[
+  {
+    "wordId": "hsk1-001",
+    "hanzi": "你好",
+    "pinyin": "nǐ hǎo",
+    "english": "hello",
+    "level": 1,
+    "example_sentence": "你好，我是张三。"
+  },
+  {
+    "wordId": "hsk1-002",
+    "hanzi": "我",
+    "pinyin": "wǒ",
+    "english": "I; me",
+    "level": 1,
+    "example_sentence": "我是学生。"
+  },
+  {
+    "wordId": "hsk1-003",
+    "hanzi": "是",
+    "pinyin": "shì",
+    "english": "is; am; are",
+    "level": 1,
+    "example_sentence": "他是老师。"
+  },
+  {
+    "wordId": "hsk1-004",
+    "hanzi": "不",
+    "pinyin": "bù",
+    "english": "no; not",
+    "level": 1,
+    "example_sentence": "我不喜欢咖啡。"
+  },
+  {
+    "wordId": "hsk1-005",
+    "hanzi": "很",
+    "pinyin": "hěn",
+    "english": "very",
+    "level": 1,
+    "example_sentence": "这本书很有趣。"
+  },
+  {
+    "wordId": "hsk2-001",
+    "hanzi": "吃",
+    "pinyin": "chī",
+    "english": "eat",
+    "level": 2,
+    "example_sentence": "我每天吃早餐。"
+  },
+  {
+    "wordId": "hsk2-002",
+    "hanzi": "喝",
+    "pinyin": "hē",
+    "english": "drink",
+    "level": 2,
+    "example_sentence": "她喜欢喝茶。"
+  },
+  {
+    "wordId": "hsk2-003",
+    "hanzi": "去",
+    "pinyin": "qù",
+    "english": "go",
+    "level": 2,
+    "example_sentence": "我去图书馆。"
+  },
+  {
+    "wordId": "hsk2-004",
+    "hanzi": "来",
+    "pinyin": "lái",
+    "english": "come",
+    "level": 2,
+    "example_sentence": "请你来我家。"
+  },
+  {
+    "wordId": "hsk2-005",
+    "hanzi": "回家",
+    "pinyin": "huí jiā",
+    "english": "go home; return home",
+    "level": 2,
+    "example_sentence": "我晚上六点回家。"
+  },
+  {
+    "wordId": "hsk3-001",
+    "hanzi": "工作",
+    "pinyin": "gōng zuò",
+    "english": "work; job",
+    "level": 3,
+    "example_sentence": "他在医院工作。"
+  },
+  {
+    "wordId": "hsk3-002",
+    "hanzi": "学习",
+    "pinyin": "xué xí",
+    "english": "study; learn",
+    "level": 3,
+    "example_sentence": "我学习中文。"
+  },
+  {
+    "wordId": "hsk3-003",
+    "hanzi": "朋友",
+    "pinyin": "péng you",
+    "english": "friend",
+    "level": 3,
+    "example_sentence": "他是我的朋友。"
+  },
+  {
+    "wordId": "hsk3-004",
+    "hanzi": "家庭",
+    "pinyin": "jiā tíng",
+    "english": "family",
+    "level": 3,
+    "example_sentence": "我爱我的家庭。"
+  },
+  {
+    "wordId": "hsk3-005",
+    "hanzi": "时间",
+    "pinyin": "shí jiān",
+    "english": "time",
+    "level": 3,
+    "example_sentence": "我没有时间。"
+  },
+  {
+    "wordId": "hsk4-001",
+    "hanzi": "经济",
+    "pinyin": "jīng jì",
+    "english": "economy; economic",
+    "level": 4,
+    "example_sentence": "中国经济发展很快。"
+  },
+  {
+    "wordId": "hsk4-002",
+    "hanzi": "环境",
+    "pinyin": "huán jìng",
+    "english": "environment",
+    "level": 4,
+    "example_sentence": "我们要保护环境。"
+  },
+  {
+    "wordId": "hsk4-003",
+    "hanzi": "发展",
+    "pinyin": "fā zhǎn",
+    "english": "develop; development",
+    "level": 4,
+    "example_sentence": "城市正在快速发展。"
+  },
+  {
+    "wordId": "hsk4-004",
+    "hanzi": "社会",
+    "pinyin": "shè huì",
+    "english": "society",
+    "level": 4,
+    "example_sentence": "现代社会节奏很快。"
+  },
+  {
+    "wordId": "hsk4-005",
+    "hanzi": "文化",
+    "pinyin": "wén huà",
+    "english": "culture",
+    "level": 4,
+    "example_sentence": "我喜欢中国文化。"
+  },
+  {
+    "wordId": "hsk5-001",
+    "hanzi": "经济全球化",
+    "pinyin": "jīng jì quán qiú huà",
+    "english": "economic globalization",
+    "level": 5,
+    "example_sentence": "经济全球化影响了每个国家。"
+  },
+  {
+    "wordId": "hsk5-002",
+    "hanzi": "可持续发展",
+    "pinyin": "kě chí xù fā zhǎn",
+    "english": "sustainable development",
+    "level": 5,
+    "example_sentence": "我们要实现可持续发展。"
+  },
+  {
+    "wordId": "hsk5-003",
+    "hanzi": "人工智能",
+    "pinyin": "rén gōng zhì néng",
+    "english": "artificial intelligence",
+    "level": 5,
+    "example_sentence": "人工智能正在改变世界。"
+  },
+  {
+    "wordId": "hsk5-004",
+    "hanzi": "气候变化",
+    "pinyin": "qì hòu biàn huà",
+    "english": "climate change",
+    "level": 5,
+    "example_sentence": "气候变化是一个严重问题。"
+  },
+  {
+    "wordId": "hsk5-005",
+    "hanzi": "国际关系",
+    "pinyin": "guó jì guān xì",
+    "english": "international relations",
+    "level": 5,
+    "example_sentence": "她研究国际关系。"
+  },
+  {
+    "wordId": "hsk6-001",
+    "hanzi": "细致",
+    "pinyin": "xì zhì",
+    "english": "meticulous; detailed",
+    "level": 6,
+    "example_sentence": "他工作非常细致。"
+  },
+  {
+    "wordId": "hsk6-002",
+    "hanzi": "复杂",
+    "pinyin": "fù zá",
+    "english": "complex; complicated",
+    "level": 6,
+    "example_sentence": "这个问题很复杂。"
+  },
+  {
+    "wordId": "hsk6-003",
+    "hanzi": "确保",
+    "pinyin": "què bǎo",
+    "english": "ensure; make sure",
+    "level": 6,
+    "example_sentence": "我们必须确保安全。"
+  },
+  {
+    "wordId": "hsk6-004",
+    "hanzi": "尽管",
+    "pinyin": "jǐn guǎn",
+    "english": "although; even though",
+    "level": 6,
+    "example_sentence": "尽管下雨，他还是出去了。"
+  },
+  {
+    "wordId": "hsk6-005",
+    "hanzi": "逐渐",
+    "pinyin": "zhú jiàn",
+    "english": "gradually",
+    "level": 6,
+    "example_sentence": "天气逐渐变冷了。"
+  },
+  {
+    "wordId": "hsk7-001",
+    "hanzi": "宏观经济",
+    "pinyin": "hóng guān jīng jì",
+    "english": "macroeconomics",
+    "level": 7,
+    "example_sentence": "宏观经济研究整体经济现象。"
+  },
+  {
+    "wordId": "hsk7-002",
+    "hanzi": "微观经济",
+    "pinyin": "wēi guān jīng jì",
+    "english": "microeconomics",
+    "level": 7,
+    "example_sentence": "微观经济关注个体行为。"
+  },
+  {
+    "wordId": "hsk7-003",
+    "hanzi": "供需关系",
+    "pinyin": "gōng xū guān xì",
+    "english": "supply and demand relationship",
+    "level": 7,
+    "example_sentence": "价格由供需关系决定。"
+  },
+  {
+    "wordId": "hsk7-004",
+    "hanzi": "财政政策",
+    "pinyin": "cái zhèng zhèng cè",
+    "english": "fiscal policy",
+    "level": 7,
+    "example_sentence": "政府调整财政政策。"
+  },
+  {
+    "wordId": "hsk7-005",
+    "hanzi": "货币政策",
+    "pinyin": "huò bì zhèng cè",
+    "english": "monetary policy",
+    "level": 7,
+    "example_sentence": "央行制定货币政策。"
+  }
+]
